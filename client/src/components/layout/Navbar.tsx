@@ -341,20 +341,57 @@ export function Navbar() {
         </div>
       </div>
 
+      {/* Mobile & Tablet always-visible Search Bar */}
+      <div className="border-t border-border/60 bg-cream/90 px-4 py-2 lg:hidden">
+        <form onSubmit={handleSearch} className="relative mx-auto max-w-xl">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            value={searchQuery}
+            onFocus={() => {
+              if (searchQuery.trim()) setShowDropdown(true);
+            }}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            placeholder="Search indoor plants, pots, soil..."
+            aria-label="Search products on mobile"
+            className="h-10 w-full rounded-xl border border-border bg-white pl-9 pr-4 text-sm text-ink placeholder:text-muted/70 focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/25"
+          />
+          {showDropdown && searchQuery.trim().length > 0 && (
+            <div className="absolute left-0 right-0 top-11 z-50 overflow-hidden rounded-2xl border border-border bg-white shadow-lg">
+              {searching ? (
+                <div className="px-4 py-3 text-xs text-muted">Searching nursery catalog...</div>
+              ) : suggestions.length === 0 ? (
+                <div className="px-4 py-3 text-xs text-muted">
+                  No plants found for &ldquo;{searchQuery.trim()}&rdquo;.
+                </div>
+              ) : (
+                <ul className="divide-y divide-border">
+                  {suggestions.map((item) => (
+                    <li key={item.id}>
+                      <Link
+                        href={`/products/${item.slug}`}
+                        onClick={() => {
+                          setShowDropdown(false);
+                          setSearchQuery("");
+                        }}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-cream"
+                      >
+                        <span className="truncate text-sm font-medium text-ink">{item.name}</span>
+                        <span className="shrink-0 text-xs font-semibold text-forest">
+                          {formatBDT(item.discountPricePaisa ?? item.pricePaisa)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </form>
+      </div>
+
       {mobileMenuOpen && (
         <div className="border-t border-border bg-white px-4 py-4 md:hidden">
-          <form onSubmit={handleSearch} className="mb-4">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="Search plants, pots, soil..."
-                className="h-10 w-full rounded-xl border border-border bg-cream pl-9 pr-4 text-sm"
-              />
-            </div>
-          </form>
           <div className="flex flex-col gap-2 text-sm font-medium">
             <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className="py-1.5">
               {enMessages.nav.shop}
