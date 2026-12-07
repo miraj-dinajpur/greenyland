@@ -25,6 +25,8 @@ export const auth = betterAuth({
       enabled: true,
       trustedProviders: ["google", "email-password"],
       allowDifferentEmails: false,
+      requireLocalEmailVerified: false,
+      updateUserInfoOnLink: true,
     },
   },
   ...(hasGoogleOAuth

@@ -22,7 +22,7 @@ export function ShopFilters({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [search, setSearch] = useState(searchParams.get("search") ?? "");
+  const currentSearch = searchParams.get("search") ?? "";
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
   const [minTaka, setMinTaka] = useState(() => {
     const p = Number(searchParams.get("minPricePaisa"));
@@ -64,17 +64,17 @@ export function ShopFilters({
     [router],
   );
 
-  // Live debounced sync for text/price inputs (300ms)
+  // Live debounced sync for price inputs (300ms)
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
     const timer = setTimeout(() => {
-      pushFilters({ search, category, minTaka, maxTaka, inStock, sort });
+      pushFilters({ search: currentSearch, category, minTaka, maxTaka, inStock, sort });
     }, 300);
     return () => clearTimeout(timer);
-  }, [search, minTaka, maxTaka, category, inStock, sort, pushFilters]);
+  }, [currentSearch, minTaka, maxTaka, category, inStock, sort, pushFilters]);
 
   function handleImmediateChange(
     patch: Partial<{
@@ -84,7 +84,7 @@ export function ShopFilters({
     }>,
   ) {
     const next = {
-      search,
+      search: currentSearch,
       category: patch.category ?? category,
       minTaka,
       maxTaka,
@@ -98,7 +98,6 @@ export function ShopFilters({
   }
 
   function resetFilters() {
-    setSearch("");
     setCategory("");
     setMinTaka("");
     setMaxTaka("");
@@ -111,7 +110,7 @@ export function ShopFilters({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        pushFilters({ search, category, minTaka, maxTaka, inStock, sort });
+        pushFilters({ search: currentSearch, category, minTaka, maxTaka, inStock, sort });
       }}
       className="space-y-4 rounded-2xl border border-border bg-white p-5"
     >
@@ -128,15 +127,6 @@ export function ShopFilters({
           <RotateCcw className="h-3.5 w-3.5" />
           Reset
         </button>
-      </div>
-
-      <div>
-        <label className="mb-1 block text-xs font-medium text-muted">Search</label>
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Type plant name or botanical..."
-        />
       </div>
 
       <div>
