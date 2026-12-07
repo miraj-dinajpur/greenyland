@@ -17,7 +17,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [categories, featuredProducts, newArrivals, realBestSellers, realReviews] =
