@@ -1,0 +1,33 @@
+{
+  "name": "greennest-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "concurrently -n client,server -c green,cyan \"npm run dev -w client\" \"npm run dev -w server\"",
+    "dev:client": "npm run dev -w client",
+    "dev:server": "npm run dev -w server",
+    "build": "npm run build -w packages/shared && npm run db:generate && npm run build -w packages/database && npm run build -w server && npm run build -w client",
+    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w packages/database && npm run typecheck -w server && npm run typecheck -w client",
+    "lint": "npm run lint -w client && npm run lint -w server",
+    "test": "npm run test -w packages/shared && npm run test -w server",
+    "test:e2e": "npm run test:e2e -w client",
+    "db:generate": "npm run db:generate -w packages/database",
+    "db:migrate": "npm run db:migrate -w packages/database",
+    "db:migrate:deploy": "npm run db:migrate:deploy -w packages/database",
+    "db:seed": "npm run db:seed -w packages/database",
+    "db:promote-admin": "npm run promote-admin -w packages/database"
+  },
+  "devDependencies": {
+    "concurrently": "9.1.2",
+    "typescript": "5.9.3"
+  }
+}
