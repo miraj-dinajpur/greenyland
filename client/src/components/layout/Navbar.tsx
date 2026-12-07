@@ -10,7 +10,6 @@ import {
   Search,
   ShieldCheck,
   ShoppingBag,
-  User,
   X,
 } from "lucide-react";
 import { formatBDT } from "@greennest/shared";
@@ -42,8 +41,15 @@ export function Navbar() {
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
   const user = session?.user as
-    | { id: string; name: string; email: string; role?: string }
+    | { id: string; name: string; email: string; image?: string | null; role?: string }
     | undefined;
+
+  const userInitials = (user?.name || user?.email || "U")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 
   useEffect(() => {
     void fetchCart();
@@ -254,35 +260,59 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           {user ? (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Link href="/account">
-                <Button variant="ghost" size="sm">
-                  <User className="h-4 w-4" />
-                  <span className="max-w-[110px] truncate">{user.name}</span>
-                </Button>
+            <>
+              <Link
+                href="/account"
+                title={user.name}
+                className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-white px-2 sm:px-3 text-sm font-medium text-ink hover:bg-sand transition-colors"
+              >
+                {user.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.image}
+                    alt={user.name}
+                    referrerPolicy="no-referrer"
+                    className="h-7 w-7 rounded-full object-cover ring-1 ring-forest/20"
+                  />
+                ) : (
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-semibold text-cream">
+                    {userInitials}
+                  </span>
+                )}
+                <span className="hidden max-w-[150px] truncate sm:inline">
+                  {user.name}
+                </span>
               </Link>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleSignOut}
                 aria-label="Sign out"
+                className="hidden sm:inline-flex"
               >
                 <LogOut className="h-4 w-4" />
               </Button>
-            </div>
+            </>
           ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Link href="/login">
-                <Button variant="ghost" size="sm">
+            <>
+              <Link href="/login" className="sm:hidden">
+                <Button variant="secondary" size="sm" className="h-9 px-3 text-xs">
                   {enMessages.nav.signIn}
                 </Button>
               </Link>
-              <Link href="/register">
-                <Button variant="secondary" size="sm">
-                  {enMessages.nav.signUp}
-                </Button>
-              </Link>
-            </div>
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link href="/login">
+                  <Button variant="ghost" size="sm">
+                    {enMessages.nav.signIn}
+                  </Button>
+                </Link>
+                <Link href="/register">
+                  <Button variant="secondary" size="sm">
+                    {enMessages.nav.signUp}
+                  </Button>
+                </Link>
+              </div>
+            </>
           )}
 
           <button
